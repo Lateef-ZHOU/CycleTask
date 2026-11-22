@@ -29,7 +29,7 @@ SimOnlyTaskModule {
 
     function start(): bool {
         return internals.task.start(gimbal, [card], root.azimuths, root.elevation, accum, settle, true,
-                                    "file:.", 30.0, 20.0) // 与虚拟云台默认两轴速度一致
+                                    "file:.", root.panSpeed, root.tiltSpeed)
     }
     function stop(): void { internals.task.stop() }
     Component.onCompleted: root.registerDevices(internals.task)
