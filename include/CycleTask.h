@@ -28,7 +28,6 @@ private:
             QMetaObject::invokeMethod(this, &CycleTask::refreshRunState, Qt::QueuedConnection);
         });
         if (!lock)
-        if (!lock)
         {
             Q_EMIT logMessage("设备被占用或未连接，任务未启动");
             co_return;
