@@ -21,13 +21,13 @@ public:
     [[nodiscard]] QString subtitle() const override { return QStringLiteral("顺序循环"); }
     [[nodiscard]] int beamCount() const noexcept override { return WindProfile::kBeams; }
 private:
-    DeviceCoro run(LockRequest, GMBFamily &gmb, Cards cards, std::vector<GMBParameters> targets,
+    DeviceCoro run(std::shared_ptr<DeviceLock> lock, std::vector<std::reference_wrapper<DeviceBase>>, GMBFamily &gmb, Cards cards, std::vector<GMBParameters> targets,
                    int accumSec, std::optional<std::filesystem::path> saveRoot) override
     {
         const auto completion = qScopeGuard([this] {
             QMetaObject::invokeMethod(this, &CycleTask::refreshRunState, Qt::QueuedConnection);
         });
-        const auto lock = co_await HeldLock{};
+        if (!lock)
         if (!lock)
         {
             Q_EMIT logMessage("设备被占用或未连接，任务未启动");
