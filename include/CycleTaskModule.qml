@@ -9,13 +9,12 @@ TaskModule {
     objectName: "CycleTaskModule"
     readonly property string name: internals.task.displayName
     readonly property string subtitle: internals.task.subtitle
-    readonly property bool running: internals.task.running
     settingsParameters: internals.task.settingsParameters
     planPage: CycleTaskPlan { task: internals.task }
     mainPages: [Page {
         title: qsTr("任务预览")
         contentItem: TaskPlanView {
-            task: internals.task
+            runState: root.runState
             settings: root
             plan: root.planPage
             pathStyle: BeamCompass.Cycle
@@ -34,6 +33,7 @@ TaskModule {
     }
     Connections {
         target: internals.task
+        function onRunChanged(state): void { root.runState = state }
         function onLogMessage(text): void { root.logMessage(text) }
         function onDeviceRemoved(device): void { root.forgetDevice(device) }
     }

@@ -9,7 +9,6 @@ SimOnlyTaskModule {
     objectName: "CycleTaskSimOnlyModule"
     readonly property string name: internals.task.displayName
     readonly property string subtitle: internals.task.subtitle
-    readonly property bool running: internals.task.running
     settingsParameters: internals.task.settingsParameters
     // 创建参数直接写入唯一计划；页面编辑、预览和 start() 读取同一份值。
     property alias azimuths: plan.azimuths
@@ -20,7 +19,7 @@ SimOnlyTaskModule {
     mainPages: [Page {
         title: qsTr("任务预览")
         contentItem: TaskPlanView {
-            task: internals.task
+            runState: root.runState
             settings: root
             plan: root.planPage
             pathStyle: BeamCompass.Cycle
@@ -39,6 +38,7 @@ SimOnlyTaskModule {
     }
     Connections {
         target: internals.task
+        function onRunChanged(state): void { root.runState = state }
         function onLogMessage(text): void { root.logMessage(text) }
         function onDeviceRemoved(device): void { root.forgetDevice(device) }
     }
