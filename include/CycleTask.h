@@ -22,7 +22,8 @@ public:
     [[nodiscard]] QString subtitle() const override { return QStringLiteral("顺序循环"); }
     [[nodiscard]] int beamCount() const noexcept override { return WindProfile::kBeams; }
 private:
-    DeviceCoro run(std::shared_ptr<DeviceLock> lock, const DeviceCoro::DeviceList devices, std::vector<GMBParameters> targets,
+    DeviceCoro run(std::shared_ptr<DeviceLock> lock, DeviceCoro::DeviceList, GMBFamily &gimbal, const Cards cards,
+                   std::vector<GMBParameters> targets,
                    int accumSec, std::optional<std::filesystem::path> saveRoot) override
     {
         if (!lock) co_return;
@@ -35,13 +36,13 @@ private:
         {
             for (int beam = 0; beam <= last; ++beam)
             {
-                const auto moved = co_await moveTo(lock, devices, targets[beam], beam);
+                const auto moved = co_await moveTo(lock, gimbal, targets[beam], beam);
                 if (moved.empty())
                 {
                     Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
                     co_return;
                 }
-                const auto framed = co_await acquireAt(lock, devices, moved, beam, accumSec, saveRoot, sessionTime, beam == last);
+                const auto framed = co_await acquireAt(lock, gimbal, cards, moved, beam, accumSec, saveRoot, sessionTime, beam == last);
                 if (framed.empty())
                 {
                     Q_EMIT logMessage("采集卡 失败 / 设备断开 / 任务停止");
