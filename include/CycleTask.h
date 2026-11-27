@@ -23,8 +23,7 @@ public:
     [[nodiscard]] int beamCount() const noexcept override { return WindProfile::kBeams; }
 private:
     DeviceCoro run(std::shared_ptr<DeviceLock> lock, DeviceCoro::DeviceList, GMBFamily &gimbal, const Cards cards,
-                   std::vector<Target> targets,
-                   const RunAwaiter<DAQFamily>::Params prepared, std::optional<std::filesystem::path> saveRoot) override
+                   std::vector<Target> targets, std::optional<std::filesystem::path> saveRoot) override
     {
         if (!lock) co_return;
         const auto completion = qScopeGuard([this] {
@@ -42,7 +41,7 @@ private:
                     Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
                     co_return;
                 }
-                const auto framed = co_await acquireAt(lock, gimbal, cards, moved, beam, prepared, saveRoot, sessionTime, beam == last);
+                const auto framed = co_await acquireAt(lock, gimbal, cards, moved, beam, saveRoot, sessionTime, beam == last);
                 if (framed.empty())
                 {
                     Q_EMIT logMessage("采集卡 失败 / 设备断开 / 任务停止");
