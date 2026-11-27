@@ -22,11 +22,10 @@ public:
     [[nodiscard]] QString subtitle() const override { return QStringLiteral("顺序循环"); }
     [[nodiscard]] int beamCount() const noexcept override { return WindProfile::kBeams; }
 private:
-    DeviceCoro run(std::shared_ptr<DeviceLock> lock, DeviceCoro::DeviceList, std::vector<GMBParameters> targets,
+    DeviceCoro run(std::shared_ptr<DeviceLock> lock, const DeviceCoro::DeviceList devices, std::vector<GMBParameters> targets,
                    int accumSec, std::optional<std::filesystem::path> saveRoot) override
     {
         if (!lock) co_return;
-        const auto &devices = co_await DeviceCoro::Devices{};
         const auto completion = qScopeGuard([this] {
             QMetaObject::invokeMethod(this, &CycleTask::refreshRunState, Qt::QueuedConnection);
         });
